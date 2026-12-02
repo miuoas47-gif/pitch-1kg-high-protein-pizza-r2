@@ -2,12 +2,14 @@
 """The Kilo That Lifts Back -- a 1 kg high-protein pizza, pitched by a program.
 
 Running this file with no arguments writes the pitch to /output/entry.txt
-(the text the competition's judge reads), and also writes the same text to
-pitch.txt next to this file and prints it to stdout. Everything is
-deterministic: the numbers in the pitch are computed from the ingredient
-table below, so the protein maths in the text can never drift from the
-recipe. The pitch is kept inside the competition's gate: UTF-8 text of
-1 to 600 characters.
+(the text the competition's judge reads) and prints it to stdout. It
+never writes into its own directory: the graded copy of the repository
+is mounted read-only, so the program only writes to the output
+directory (or $MAKEFUN_OUTPUT_DIR when the harness sets one).
+Everything is deterministic: the numbers in the pitch are computed
+from the ingredient table below, so the protein maths in the text can
+never drift from the recipe. The pitch is kept inside the
+competition's gate: UTF-8 text of 1 to 600 characters.
 """
 
 import os
@@ -24,7 +26,11 @@ INGREDIENTS = [
     ("Mushrooms, spinach and peppers", 110, 35, 3),
 ]
 
-OUTPUT_PATH = "/output/entry.txt"
+# The grader mounts a writable /output; honour MAKEFUN_OUTPUT_DIR when the
+# harness points the program at a different output directory instead.
+OUTPUT_PATH = os.path.join(
+    os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt"
+)
 
 
 def totals():
@@ -71,9 +77,15 @@ def main():
     text = pitch_text()
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     Path(OUTPUT_PATH).write_text(text, encoding="utf-8")
-    Path(__file__).resolve().parent.joinpath("pitch.txt").write_text(
-        text, encoding="utf-8"
-    )
+    # The grader requires every file left in /output to be mode 0644,
+    # whatever the ambient umask is.
+    os.chmod(OUTPUT_PATH, 0o644)
+    # NOTE: never write back into the program's own directory. The graded
+    # copy of the repo is mounted read-only, so writing pitch.txt next to
+    # main.py raised PermissionError and failed the run with exit 1 even
+    # though /output/entry.txt had already been written. pitch.txt already
+    # ships in the repo with this same text; the program has no need to
+    # rewrite it at runtime.
     print(text, end="")
 
 
