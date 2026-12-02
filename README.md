@@ -12,7 +12,7 @@ The Kilo That Lifts Back — a program that pitches the 1 kg high-protein pizza:
 python3 main.py
 ```
 
-Writes the pitch to `/output/entry.txt` (the text the competition's judge reads), and the same text to `pitch.txt` beside it. No arguments, no network, no dependencies beyond Python 3. Runs identically every time.
+Writes the pitch to `/output/entry.txt` (the text the competition's judge reads) and prints it. It never writes into its own directory — the graded copy of the repo is read-only — so `pitch.txt` ships in the repo with the same text instead of being rewritten at runtime. No arguments, no network, no dependencies beyond Python 3. Runs identically every time.
 
 ---
 
